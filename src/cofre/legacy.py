@@ -16,8 +16,8 @@ from cofre import service
 from cofre.config import Settings
 
 _QUERIES = {
-    "password": "SELECT id, name, username, encrypted_password FROM password",
-    "passwords": "SELECT id, name, username, encrypted_password FROM passwords",
+    "password": "SELECT id, name, username, encrypted_password FROM password",  # nosec B105
+    "passwords": "SELECT id, name, username, encrypted_password FROM passwords",  # nosec B105
 }
 
 
