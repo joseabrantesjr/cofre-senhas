@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<title>Cofre de Senhas: gerenciador de senhas gratuito, open source e self-hosted</title>
+<meta name="description" content="Cofre de Senhas v2: gerenciador de senhas gratuito, de código aberto (MIT) e self-hosted. Argon2id, AES-256-GCM, Docker e HTTPS local. Seus dados ficam só na sua máquina.">
+<meta name="theme-color" content="#0f766e">
+<link rel="canonical" href="https://joseabrantesjr.github.io/cofre-senhas/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cofre de Senhas: gerenciador de senhas self-hosted">
+<meta property="og:description" content="Gratuito, open source (MIT), sem nuvem. Argon2id + AES-256-GCM. Roda só na sua máquina.">
+<meta property="og:url" content="https://joseabrantesjr.github.io/cofre-senhas/">
+<meta property="og:locale" content="pt_BR">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Cofre de Senhas","description":"Gerenciador de senhas gratuito, open source e self-hosted com Argon2id e AES-256-GCM.","codeRepository":"https://github.com/joseabrantesjr/cofre-senhas","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"José Calazans Abrantes Júnior","url":"https://github.com/joseabrantesjr"},"inLanguage":"pt-BR"}
+</script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#topo"><img src="favicon.svg" alt="" width="28" height="28"><span>Cofre de Senhas</span></a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="#recursos">Recursos</a></li>
+        <li><a href="#como-funciona">Como funciona</a></li>
+        <li><a href="#instalacao">Instalação</a></li>
+        <li><a href="#seguranca">Segurança</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="https://github.com/joseabrantesjr/cofre-senhas">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+<div class="wrap hero" id="topo">
+  <span class="eyebrow">v2.0.0 · Open source · MIT</span>
+  <h1>Suas senhas, no seu computador. Sem nuvem, sem conta, sem custo.</h1>
+  <p class="lead">O Cofre de Senhas é um gerenciador de senhas self-hosted: roda só na sua máquina, cifra tudo com Argon2id e AES-256-GCM e não depende de nenhum servidor central.</p>
+  <div class="cta">
+    <a class="btn primary" href="#instalacao">Instalar em 5 minutos</a>
+    <a class="btn" href="https://github.com/joseabrantesjr/cofre-senhas">Ver código no GitHub</a>
+    <a class="btn" href="https://github.com/joseabrantesjr/cofre-senhas/releases/tag/v2.0.0">Release v2.0.0</a>
+  </div>
+  <ul class="chips" aria-label="Tecnologias">
+    <li>Python + Flask</li><li>Argon2id</li><li>AES-256-GCM</li><li>SQLite</li><li>Docker Compose</li><li>HTTPS local (Caddy)</li><li>pt-BR</li>
+  </ul>
+  <div class="notice" role="note">
+    <strong>Projeto educacional.</strong> A criptografia usa apenas bibliotecas consolidadas (<code>cryptography</code> e <code>argon2-cffi</code>), mas a implementação <strong>não passou por auditoria independente</strong>. Leia a seção <a href="#seguranca">Segurança</a> antes de guardar senhas reais.
+  </div>
+</div>
+
+<section id="recursos">
+  <div class="wrap">
+    <h2>Recursos</h2>
+    <p class="sub">Tudo o que um cofre pessoal precisa, sem o que ele não precisa.</p>
+    <div class="grid">
+      <article class="card"><h3>Senha mestra com Argon2id</h3><p>Nunca é armazenada. Sem recuperação: esqueceu, perdeu. É o preço de ninguém mais conseguir abrir o cofre.</p></article>
+      <article class="card"><h3>Itens cifrados com AES-256-GCM</h3><p>Usuário, senha e notas ficam cifrados e vinculados ao usuário e ao item (AAD), o que impede trocar blobs de lugar.</p></article>
+      <article class="card"><h3>Login endurecido</h3><p>Limite de tentativas, bloqueio temporário, sessão que expira (15 min ociosa, 8 h total), CSRF, CSP e cookies HttpOnly/SameSite=Strict.</p></article>
+      <article class="card"><h3>Uso no dia a dia</h3><p>Cadastro e busca de itens, gerador de senhas, cópia com limpeza do clipboard em 30 s e lixeira de 30 dias.</p></article>
+      <article class="card"><h3>Seus dados, suas regras</h3><p>Troque a senha mestra, exporte o cofre cifrado, exclua a conta (LGPD) e veja o histórico de auditoria.</p></article>
+      <article class="card"><h3>Operação confiável</h3><p>Backup cifrado e restauração, migrations versionadas com guarda contra migrations destrutivas e importador da v1.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="como-funciona">
+  <div class="wrap">
+    <h2>Como funciona</h2>
+    <p class="sub">A senha mestra nunca cifra os itens diretamente. Ela protege uma chave aleatória, e é essa chave que protege seus dados.</p>
+    <ol class="flow">
+      <li><b>Senha mestra</b><span>Só você a conhece. Não é guardada em lugar nenhum.</span></li>
+      <li><b>Argon2id</b><span>Deriva uma chave de proteção (KEK) usando sal único e custo de memória e tempo configuráveis.</span></li>
+      <li><b>Chave do cofre (DEK)</b><span>Chave aleatória de 256 bits, guardada apenas embrulhada pela KEK.</span></li>
+      <li><b>AES-256-GCM</b><span>Cifra cada item com a DEK, amarrando o resultado ao usuário e ao item.</span></li>
+    </ol>
+    <p class="sub">Trocar a senha mestra só reembrulha a DEK, sem recifrar item por item. Detalhes em <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/docs/crypto.md">docs/crypto.md</a> e <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/docs/architecture.md">docs/architecture.md</a>.</p>
+  </div>
+</section>
+
+<section id="instalacao">
+  <div class="wrap">
+    <h2>Instalação</h2>
+    <p class="sub">Dois caminhos. O Docker é o recomendado, porque já traz HTTPS local.</p>
+    <div class="two">
+      <div>
+        <h3>Com Docker (≈ 5 minutos)</h3>
+        <div class="code"><pre><code>git clone https://github.com/joseabrantesjr/cofre-senhas.git
+cd cofre-senhas
+./scripts/install.sh
+docker compose exec caddy caddy trust   # opcional</code></pre></div>
+        <p class="sub">Abra <code>https://localhost:8443</code> e crie seu cofre em <code>/setup</code>. A porta é publicada apenas em <code>127.0.0.1</code>.</p>
+      </div>
+      <div>
+        <h3>Sem Docker (Linux e macOS)</h3>
+        <div class="code"><pre><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install .
+export COOKIE_SECURE=false COFRE_DATA_DIR="$HOME/.cofre"
+gunicorn --workers 1 --threads 4 \
+  --bind 127.0.0.1:8080 cofre.wsgi:app</code></pre></div>
+        <p class="sub">Acesse <code>http://127.0.0.1:8080</code>. Use sempre <strong>1 worker</strong>, porque as sessões ficam em memória.</p>
+      </div>
+    </div>
+
+    <h3>Operação</h3>
+    <div class="code"><pre><code>docker compose exec web flask --app cofre db-status
+docker compose exec web flask --app cofre create-user
+docker compose exec web flask --app cofre purge-deleted
+BACKUP_PASSPHRASE='uma-senha-forte-de-backup' ./scripts/backup.sh
+docker compose exec web flask --app cofre restore /backups/&lt;arquivo&gt;.bak --yes</code></pre></div>
+    <p class="sub">Guarde cópias dos backups em outro disco: backup na mesma máquina não protege contra perda do disco.</p>
+
+    <div class="notice" role="note">
+      <strong>Vem da v1?</strong> A chave Fernet da v1 foi publicada no histórico do Git. Trate todas as senhas importadas como comprometidas e troque-as nos serviços reais. Veja o <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/docs/migracao-v1.md">guia de migração</a>.
+    </div>
+  </div>
+</section>
+
+<section id="seguranca">
+  <div class="wrap">
+    <h2>Segurança</h2>
+    <p class="sub">O que o projeto protege, o que não protege e as limitações conhecidas.</p>
+    <table>
+      <thead><tr><th scope="col">Protege contra</th><th scope="col">Não protege contra</th></tr></thead>
+      <tbody>
+        <tr><td>Vazamento do arquivo do banco ou de backups (itens cifrados)</td><td>Malware ou acesso físico à máquina desbloqueada</td></tr>
+        <tr><td>Força bruta online (limite de tentativas e bloqueio)</td><td>Keyloggers e navegador comprometido</td></tr>
+        <tr><td>CSRF e XSS armazenado (autoescape + CSP sem inline)</td><td>Senha mestra fraca ou perdida</td></tr>
+        <tr><td>Acesso de outros usuários aos seus itens (filtro por usuário)</td><td>Memória do processo: a DEK fica em memória enquanto a sessão existe</td></tr>
+        <tr><td>Exposição na rede (porta só em 127.0.0.1)</td><td></td></tr>
+      </tbody>
+    </table>
+    <h3>Limitações conhecidas</h3>
+    <ul class="plain">
+      <li>Sem auditoria independente da implementação criptográfica.</li>
+      <li>Nome e URL dos itens ficam em texto no banco, para permitir a busca.</li>
+      <li>Sessões em memória: reiniciar o app encerra todas as sessões.</li>
+      <li>Sem autenticação em dois fatores (previsto para a v3).</li>
+    </ul>
+    <p class="sub">Encontrou uma vulnerabilidade? Abra um <a href="https://github.com/joseabrantesjr/cofre-senhas/security/advisories/new">Security Advisory privado</a> e não publique detalhes em issues. Meta de resposta: 72 h. Política completa em <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Perguntas frequentes</h2>
+    <details><summary>Esqueci a senha mestra. Dá para recuperar?</summary><p>Não. A senha mestra não é armazenada e não existe canal de recuperação. Isso garante que ninguém, nem o autor, consiga abrir o seu cofre. Por isso, use uma frase-senha longa e faça backups.</p></details>
+    <details><summary>Preciso de internet ou de uma conta?</summary><p>Não. Não há servidor central, conta em nuvem nem telemetria. O app roda na sua máquina e só escuta em 127.0.0.1.</p></details>
+    <details><summary>Posso usar no celular ou em vários computadores?</summary><p>Esta versão é pensada para uso local em uma máquina. Você pode exportar o cofre cifrado e restaurar um backup em outra instalação.</p></details>
+    <details><summary>Como atualizo?</summary><p>Com Docker: <code>docker compose pull &amp;&amp; docker compose up -d</code>. As migrations versionadas rodam com guarda contra alterações destrutivas.</p></details>
+    <details><summary>É seguro guardar minhas senhas reais?</summary><p>O projeto segue boas práticas e usa bibliotecas consolidadas, mas não teve auditoria independente. Para senhas críticas, avalie as limitações e use um gerenciador auditado se precisar desse nível de garantia.</p></details>
+    <details><summary>Qual é a licença?</summary><p>MIT. Você pode usar, modificar e distribuir, mantendo o aviso de copyright.</p></details>
+  </div>
+</section>
+
+<section id="docs">
+  <div class="wrap">
+    <h2>Documentação</h2>
+    <p class="sub">Tudo o que há por trás da página, no repositório.</p>
+    <div class="links">
+      <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/README.md">README<small>Visão geral e comandos</small></a>
+      <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/docs/architecture.md">Arquitetura<small>Camadas e fluxo de dados</small></a>
+      <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/docs/crypto.md">Criptografia<small>KDF, DEK, AES-GCM e AAD</small></a>
+      <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/docs/api.md">API<small>Rotas e contratos</small></a>
+      <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/CHANGELOG.md">Changelog<small>Histórico de versões</small></a>
+      <a href="https://github.com/joseabrantesjr/cofre-senhas/blob/main/CONTRIBUTING.md">Contribuir<small>Como colaborar</small></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Cofre de Senhas v2.0.0 · Licença MIT · por <a href="https://github.com/joseabrantesjr">José Abrantes</a></span>
+    <span><a href="https://github.com/joseabrantesjr/cofre-senhas/releases">Releases</a> · <a href="https://github.com/joseabrantesjr/cofre-senhas/security">Segurança</a> · <a href="https://github.com/joseabrantesjr/cofre-senhas/issues">Issues</a></span>
+  </div>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
