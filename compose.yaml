@@ -1,0 +1,38 @@
+# Cofre de Senhas v2: tudo local, sem custo. Acesse https://localhost:8443
+services:
+  web:
+    build: .
+    image: ghcr.io/joseabrantesjr/cofre-senhas:latest
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    environment:
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+      COFRE_DATA_DIR: /data
+      BACKUP_DIR: /backups
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+    volumes:
+      - cofre_data:/data
+      - cofre_backups:/backups
+    expose: ["8080"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  cofre_data:
+  cofre_backups:
+  caddy_data:
+  caddy_config:
