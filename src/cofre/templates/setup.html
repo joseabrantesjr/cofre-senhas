@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Criar cofre · Cofre de Senhas{% endblock %}
+{% block content %}
+<h1>Criar seu cofre</h1>
+<p>Escolha uma <strong>senha mestra</strong> com pelo menos 12 caracteres. Ela nunca é armazenada e
+<strong>não pode ser recuperada</strong>: se for esquecida, os dados ficam inacessíveis.</p>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="email">E-mail</label>
+  <input id="email" name="email" type="email" required maxlength="254" autocomplete="off" value="{{ email }}">
+  <label for="password">Senha mestra</label>
+  <input id="password" name="password" type="password" required minlength="12" maxlength="256" autocomplete="new-password">
+  <label for="confirm">Confirmar senha mestra</label>
+  <input id="confirm" name="confirm" type="password" required minlength="12" maxlength="256" autocomplete="new-password">
+  <button type="submit">Criar cofre</button>
+</form>
+{% endblock %}

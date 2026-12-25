@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar item' if editing else 'Novo item' }} · Cofre de Senhas{% endblock %}
+{% block content %}
+<h1>{{ 'Editar item' if editing else 'Novo item' }}</h1>
+<form method="post" class="card" action="{{ url_for('item_edit', item_id=item_id) if editing else url_for('item_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Nome</label>
+  <input id="name" name="name" required maxlength="255" value="{{ item.name }}">
+  <label for="url">URL (opcional)</label>
+  <input id="url" name="url" type="url" maxlength="2048" placeholder="https://" value="{{ item.url }}">
+  <label for="username">Usuário</label>
+  <input id="username" name="username" maxlength="255" autocomplete="off" value="{{ item.username }}">
+  <label for="password">Senha{% if editing %} (deixe em branco para manter a atual){% endif %}</label>
+  <input id="password" name="password" type="password" {% if not editing %}required{% endif %} maxlength="1024" autocomplete="new-password">
+  <fieldset>
+    <legend>Gerador de senhas</legend>
+    <label for="gen-length">Comprimento (12 a 128)</label>
+    <input id="gen-length" type="number" min="12" max="128" value="20">
+    <label><input type="checkbox" name="gen-class" value="lower" checked> minúsculas</label>
+    <label><input type="checkbox" name="gen-class" value="upper" checked> maiúsculas</label>
+    <label><input type="checkbox" name="gen-class" value="digits" checked> dígitos</label>
+    <label><input type="checkbox" name="gen-class" value="symbols" checked> símbolos</label>
+    <button type="button" data-generate data-url="{{ url_for('tools_generate') }}" data-target="password">Gerar senha</button>
+  </fieldset>
+  <label for="notes">Notas</label>
+  <textarea id="notes" name="notes" rows="4" maxlength="10000">{{ item.notes }}</textarea>
+  <button type="submit">Salvar</button>
+  <a class="button secondary" href="{{ url_for('item_detail', item_id=item_id) if editing else url_for('index') }}">Cancelar</a>
+</form>
+{% endblock %}

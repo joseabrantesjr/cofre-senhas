@@ -1,0 +1,5 @@
+# Versões mínimas testadas. Gere um lock exato com: pip install . && pip freeze > requirements.lock.txt
+Flask>=3.0,<4
+argon2-cffi>=23.1
+cryptography>=42
+gunicorn>=22

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} · Cofre de Senhas{% endblock %}
+{% block content %}
+<h1>{{ item.name }}</h1>
+<dl class="card">
+  <dt>Site</dt>
+  <dd>{% if item.url %}<a href="{{ item.url }}" rel="noopener noreferrer" target="_blank">{{ item.url }}</a>{% else %}—{% endif %}</dd>
+  <dt>Usuário</dt>
+  <dd>{{ item.username or '—' }}</dd>
+  <dt><label for="secret">Senha</label></dt>
+  <dd>
+    <input id="secret" type="password" readonly value="" autocomplete="off" aria-describedby="secret-help">
+    <button type="button" data-reveal data-url="{{ url_for('item_reveal', item_id=item.id) }}">Revelar</button>
+    <button type="button" data-copy="secret">Copiar</button>
+    <p id="secret-help" class="help">A senha é exibida por 30 segundos. A cópia é limpa da área de transferência em 30 segundos.</p>
+  </dd>
+  <dt>Notas</dt>
+  <dd class="pre">{{ item.notes or '—' }}</dd>
+  <dt>Atualizado em</dt>
+  <dd>{{ item.updated_at }}</dd>
+</dl>
+<p><a class="button" href="{{ url_for('item_edit', item_id=item.id) }}">Editar</a></p>
+<form method="post" action="{{ url_for('item_delete', item_id=item.id) }}" class="card danger-zone">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Excluir item</h2>
+  <label><input type="checkbox" name="confirm" value="yes" required> Confirmo a exclusão deste item</label>
+  <button type="submit" class="danger">Excluir</button>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Privacidade · Cofre de Senhas{% endblock %}
+{% block content %}
+<h1>Privacidade</h1>
+<p>Este programa roda somente na sua máquina. Nenhum dado é enviado ao desenvolvedor nem a terceiros, e não há analytics.</p>
+<h2>O que é armazenado</h2>
+<ul>
+  <li><strong>Em texto:</strong> seu e-mail, o nome e a URL de cada item (necessários para a busca) e datas.</li>
+  <li><strong>Cifrado (AES-256-GCM):</strong> usuário, senha e notas de cada item.</li>
+  <li><strong>Nunca armazenado:</strong> a senha mestra. Apenas um hash Argon2id e uma chave embrulhada.</li>
+  <li><strong>Auditoria:</strong> eventos da conta e o IP somente como hash HMAC.</li>
+</ul>
+<h2>Seus direitos (LGPD)</h2>
+<ul>
+  <li>Exportação: em Conta, “Exportar (cifrado)”.</li>
+  <li>Exclusão: em Conta, “Excluir conta” apaga conta, itens e auditoria.</li>
+  <li>Itens excluídos ficam 30 dias na lixeira e depois são removidos por <code>flask --app cofre purge-deleted</code>.</li>
+</ul>
+{% endblock %}

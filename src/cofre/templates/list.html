@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Itens · Cofre de Senhas{% endblock %}
+{% block content %}
+<h1>Seus itens</h1>
+<form method="get" role="search" class="row">
+  <label for="q" class="sr-only">Buscar por nome ou URL</label>
+  <input id="q" name="q" type="search" maxlength="100" placeholder="Buscar por nome ou URL" value="{{ q }}">
+  <button type="submit">Buscar</button>
+</form>
+{% if items %}
+<table>
+  <caption class="sr-only">Lista de itens do cofre (as senhas não são exibidas)</caption>
+  <thead><tr><th scope="col">Nome</th><th scope="col">Site</th><th scope="col">Atualizado em</th></tr></thead>
+  <tbody>
+  {% for it in items %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('item_detail', item_id=it['id']) }}">{{ it['name'] }}</a></th>
+      <td>{{ it['url'] or '—' }}</td>
+      <td>{{ it['updated_at'] }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty">
+  <p>{% if q %}Nenhum item encontrado para “{{ q }}”.{% else %}Seu cofre está vazio.{% endif %}</p>
+  <a class="button" href="{{ url_for('item_new') }}">Novo item</a>
+</div>
+{% endif %}
+{% endblock %}

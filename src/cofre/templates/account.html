@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Conta · Cofre de Senhas{% endblock %}
+{% block content %}
+<h1>Conta</h1>
+<section aria-labelledby="h-pw" class="card">
+  <h2 id="h-pw">Trocar senha mestra</h2>
+  <form method="post" action="{{ url_for('account_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="current_password">Senha atual</label>
+    <input id="current_password" name="current_password" type="password" required autocomplete="new-password">
+    <label for="new_password">Nova senha (mín. 12 caracteres)</label>
+    <input id="new_password" name="new_password" type="password" required minlength="12" autocomplete="new-password">
+    <label for="confirm">Confirmar nova senha</label>
+    <input id="confirm" name="confirm" type="password" required minlength="12" autocomplete="new-password">
+    <button type="submit">Trocar senha</button>
+  </form>
+</section>
+<section aria-labelledby="h-ex" class="card">
+  <h2 id="h-ex">Exportar cofre</h2>
+  <p>Baixa um arquivo JSON com todos os itens <strong>cifrados</strong>. Guarde-o junto com sua senha mestra.</p>
+  <a class="button" href="{{ url_for('account_export') }}">Exportar (cifrado)</a>
+</section>
+<section aria-labelledby="h-del" class="card danger-zone">
+  <h2 id="h-del">Excluir conta</h2>
+  <p>Apaga permanentemente sua conta, itens e auditoria. Não há como desfazer.</p>
+  <form method="post" action="{{ url_for('account_delete') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="del_password">Senha mestra</label>
+    <input id="del_password" name="password" type="password" required autocomplete="new-password">
+    <button type="submit" class="danger">Excluir conta</button>
+  </form>
+</section>
+{% endblock %}
