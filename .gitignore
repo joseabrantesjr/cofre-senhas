@@ -1,4 +1,6 @@
-app/__pycache__
-app/.DS_Store
-instance
-key/Secret.key
+.env
+key/
+*.key
+__pycache__/
+*.pyc
+.DS_Store
